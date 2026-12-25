@@ -1,0 +1,292 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy New Year 2027</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+ min-height:100vh;
+ overflow:hidden;
+ font-family:Arial,sans-serif;
+ color:white;
+ background:radial-gradient(circle at center,#36105d,#090018 75%);
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ text-align:center;
+}
+
+.stars{
+ position:fixed;
+ inset:0;
+ background-image:
+ radial-gradient(white 1px,transparent 1px),
+ radial-gradient(#ffcf70 1px,transparent 1px);
+ background-size:50px 50px,90px 90px;
+ animation:twinkle 2s infinite alternate;
+}
+
+@keyframes twinkle{
+ from{opacity:.25}
+ to{opacity:1}
+}
+
+.container{
+ position:relative;
+ z-index:2;
+ width:90%;
+ max-width:650px;
+ padding:30px 15px;
+}
+
+h1{
+ font-size:clamp(35px,9vw,65px);
+ color:#ffdb70;
+ text-shadow:0 0 15px gold,0 0 35px orange;
+ animation:glow 1.5s infinite alternate;
+}
+
+@keyframes glow{
+ from{text-shadow:0 0 10px gold}
+ to{text-shadow:0 0 35px #ff4bd8,0 0 55px gold}
+}
+
+.year{
+ font-size:clamp(65px,17vw,110px);
+ font-weight:bold;
+ color:#fff;
+ text-shadow:0 0 20px #ffae00,0 0 45px #ff00cc;
+ animation:pulse 1s infinite alternate;
+}
+
+@keyframes pulse{
+ to{transform:scale(1.08)}
+}
+
+input{
+ width:90%;
+ max-width:350px;
+ padding:14px;
+ border:none;
+ border-radius:30px;
+ margin:20px 0;
+ text-align:center;
+ font-size:17px;
+ outline:none;
+}
+
+button{
+ padding:13px 22px;
+ border:none;
+ border-radius:30px;
+ background:linear-gradient(45deg,#ff008c,#ffbd00);
+ color:white;
+ font-size:16px;
+ font-weight:bold;
+ cursor:pointer;
+ margin:6px;
+}
+
+button:active{transform:scale(.95)}
+
+#wish{
+ font-size:clamp(18px,4vw,25px);
+ line-height:1.6;
+ margin:15px auto;
+ color:#ffe7ff;
+}
+
+.flowers{
+ position:fixed;
+ top:-30px;
+ font-size:25px;
+ animation:fall linear infinite;
+ pointer-events:none;
+}
+
+@keyframes fall{
+ to{transform:translateY(110vh) rotate(720deg)}
+}
+
+canvas{
+ position:fixed;
+ inset:0;
+ width:100%;
+ height:100%;
+ pointer-events:none;
+ z-index:1;
+}
+
+#share{background:#16a56b}
+</style>
+</head>
+
+<body>
+
+<div class="stars"></div>
+<canvas id="fireworks"></canvas>
+
+<div class="container">
+
+<h1>HAPPY NEW YEAR</h1>
+<div class="year">2027</div>
+
+<p style="font-size:20px">
+✨ A New Beginning, A New Happiness ✨
+</p>
+
+<input id="name" type="text"
+placeholder="Enter Your Name">
+
+<br>
+
+<button onclick="changeWish()">Create My Wish ❤️</button>
+
+<div id="wish">
+May this New Year bring happiness,
+success and endless smiles!
+</div>
+
+<button id="share" onclick="shareWish()">
+Share Your Wish 📲
+</button>
+
+<p style="margin-top:20px;color:#ffd778">
+🌸 Best Wishes for 2027 🌸
+</p>
+
+</div>
+
+<script>
+// Change name and wish
+function changeWish(){
+ let name=document.getElementById("name").value.trim();
+
+ if(name===""){
+ alert("Please enter your name!");
+ return;
+ }
+
+ document.getElementById("wish").innerHTML=
+ "🎉 Happy New Year 2027, <b>"+escapeHTML(name)+"</b>! ❤️<br>"+
+ "May your life shine like the stars. "+
+ "May your dreams come true and every day bring joy! 🌸";
+}
+
+function escapeHTML(str){
+ return str.replace(/[&<>"']/g,function(c){
+ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+ });
+}
+
+// Flowers falling animation
+const flowerList=["🌸","🌺","🌼","🌹","✨","💖"];
+
+function createFlower(){
+ const flower=document.createElement("div");
+ flower.className="flowers";
+ flower.innerText=flowerList[
+ Math.floor(Math.random()*flowerList.length)
+ ];
+
+ flower.style.left=Math.random()*100+"vw";
+ flower.style.animationDuration=(4+Math.random()*5)+"s";
+
+ document.body.appendChild(flower);
+
+ setTimeout(()=>flower.remove(),9000);
+}
+
+setInterval(createFlower,350);
+
+// Fireworks animation
+const canvas=document.getElementById("fireworks");
+const ctx=canvas.getContext("2d");
+
+let particles=[];
+
+function resize(){
+ canvas.width=window.innerWidth;
+ canvas.height=window.innerHeight;
+}
+
+window.addEventListener("resize",resize);
+resize();
+
+function burst(x,y){
+ for(let i=0;i<65;i++){
+ let angle=Math.random()*Math.PI*2;
+ let speed=Math.random()*5+1;
+
+ particles.push({
+ x,y,
+ vx:Math.cos(angle)*speed,
+ vy:Math.sin(angle)*speed,
+ life:100,
+ color:`hsl(${Math.random()*360},100%,65%)`
+ });
+ }
+}
+
+function animate(){
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+
+ particles.forEach((p,i)=>{
+ p.x+=p.vx;
+ p.y+=p.vy;
+ p.vy+=0.035;
+ p.life--;
+
+ ctx.globalAlpha=p.life/100;
+ ctx.fillStyle=p.color;
+ ctx.beginPath();
+ ctx.arc(p.x,p.y,3,0,Math.PI*2);
+ ctx.fill();
+
+ if(p.life<=0)particles.splice(i,1);
+ });
+
+ ctx.globalAlpha=1;
+ requestAnimationFrame(animate);
+}
+
+animate();
+
+setInterval(()=>{
+ burst(
+ Math.random()*canvas.width,
+ Math.random()*canvas.height*.55
+ );
+},1000);
+
+// Share personalized wish
+function shareWish(){
+ const name=document.getElementById("name").value.trim();
+
+ if(!name){
+ alert("Please enter your name first!");
+ return;
+ }
+
+ const message=
+ `🎆 Happy New Year 2027, ${name}! ❤️\nMay your life be filled with happiness, success and love! 🌸`;
+
+ if(navigator.share){
+ navigator.share({
+ title:"Happy New Year 2027",
+ text:message
+ }).catch(()=>{});
+ }else{
+ navigator.clipboard.writeText(message)
+ .then(()=>alert("Wish copied! Share it with your friends."));
+ }
+}
+</script>
+
+</body>
+</html>
